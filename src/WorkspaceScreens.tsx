@@ -112,18 +112,34 @@ export function Settings({api,account,refresh,onDeleted}:{api:Api;account:Accoun
   const [mcp,setMcp]=useState<{token:string;expires_at:string}|null>(null);
   const [confirm,setConfirm]=useState('');
   const action=useAction();
-  return <ScrollView contentContainerStyle={{padding:20,gap:14,paddingBottom:40}} keyboardShouldPersistTaps="handled">
-    <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{gap:8}}>
-      {sections.map(item=><Button key={item} label={item==='providers'?'AI providers':item==='mcp'?'MCP':item==='danger'?'Danger zone':item.charAt(0).toUpperCase()+item.slice(1)} primary={section===item} onPress={()=>setSection(item)}/>)}
-    </ScrollView>
-    <Notice error={action.error}/>
-    {section==='profile'&&<Card>
-      <H>Profile</H>
-      <Txt muted>{account.user.email}</Txt>
-      <Field label="Display name" value={name} onChangeText={setName}/>
-      <Field label="Avatar URL" value={avatar} onChangeText={setAvatar} autoCapitalize="none" placeholder="https://…"/>
-      <Button primary busy={action.busy} label="Save profile" onPress={()=>void action.run(async()=>{if(!name.trim()) throw new Error('Enter a display name.'); await api.request('/api/users/update','PUT',{name:name.trim(),avatar_url:avatar.trim()}); await refresh();})}/>
-    </Card>}
+  const labels: Record<typeof sections[number], string> = {profile:'Profile',providers:'AI providers',mcp:'MCP',support:'Support',billing:'Billing',team:'Team',danger:'Danger zone'};
+  return <ScrollView contentContainerStyle={{paddingHorizontal:24,paddingVertical:28,paddingBottom:48}} keyboardShouldPersistTaps="handled">
+    <View style={{flexDirection:'row',flexWrap:'wrap',gap:28,alignItems:'flex-start'}}>
+      <View style={{width:200,gap:4}}>
+        <Text style={{color:c.text,fontSize:22,fontWeight:'600'}}>Settings</Text>
+        <Text style={{color:c.muted,fontSize:13,marginBottom:12}}>Your account, AI providers, MCP, support, billing, and team.</Text>
+        {sections.map(item=><Pressable key={item} accessibilityRole="button" accessibilityState={{selected:section===item}} onPress={()=>setSection(item)} style={{minHeight:36,borderRadius:6,paddingHorizontal:12,justifyContent:'center',backgroundColor:section===item?c.active:'transparent'}}>
+          <Text style={{color:section===item?c.text:c.muted,fontSize:14}}>{labels[item]}</Text>
+        </Pressable>)}
+      </View>
+      <View style={{flex:1,minWidth:260,gap:12}}>
+        <Notice error={action.error}/>
+        {section==='profile'&&<View style={{borderWidth:1,borderColor:c.line,backgroundColor:c.surface,borderRadius:12,overflow:'hidden'}}>
+          <View style={{padding:16,gap:4,borderBottomWidth:1,borderColor:c.line}}>
+            <Text style={{color:c.text,fontSize:16,fontWeight:'600'}}>Profile</Text>
+            <Text style={{color:c.muted,fontSize:13}}>How you appear in Ravexzero.</Text>
+          </View>
+          <View style={{padding:16,gap:14}}>
+            <Field label="Profile photo" value={avatar} onChangeText={setAvatar} autoCapitalize="none" placeholder="https://example.com/…"/>
+            <Field label="Username" value={name} onChangeText={setName}/>
+            <View style={{gap:4}}>
+              <Text style={{color:c.text,fontSize:14,fontWeight:'500'}}>Email</Text>
+              <Text style={{color:c.muted,fontSize:13}}>The address used to sign in.</Text>
+              <Text style={{color:c.text,fontSize:14}}>{account.user.email}</Text>
+            </View>
+            <Button primary busy={action.busy} label="Save" onPress={()=>void action.run(async()=>{if(!name.trim()) throw new Error('Enter a display name.'); await api.request('/api/users/update','PUT',{name:name.trim(),avatar_url:avatar.trim()}); await refresh();})}/>
+          </View>
+        </View>}
     {section==='providers'&&<Card>
       <H>AI providers</H>
       {(account.profile.ai||[]).map(item=><View key={item.name}><Txt>{item.name}</Txt><Txt muted>{item.models.join(', ')} · {item.has_key?'Key connected':'No key'}</Txt></View>)}
@@ -154,5 +170,7 @@ export function Settings({api,account,refresh,onDeleted}:{api:Api;account:Accoun
       <Field label="Confirmation" value={confirm} onChangeText={setConfirm} autoCapitalize="characters" placeholder="DELETE"/>
       <Button danger busy={action.busy} label="Delete account" onPress={()=>void action.run(async()=>{if(confirm!=='DELETE') throw new Error('Type DELETE to confirm.'); await api.request('/api/users/delete','DELETE'); onDeleted();})}/>
     </Card>}
+      </View>
+    </View>
   </ScrollView>;
 }

@@ -19,31 +19,39 @@ function Locked({feature}:{feature:string}){
 }
 
 function Overview({project:p,onView}:Props){
-  return <ScrollView contentContainerStyle={{padding:20,gap:18,paddingBottom:40}}>
+  return <ScrollView contentContainerStyle={{paddingHorizontal:28,paddingVertical:24,gap:22,paddingBottom:40}}>
     <View style={{gap:8}}>
-      <Text style={{color:c.text,fontSize:32,fontWeight:'600',letterSpacing:-0.6}}>{p.name}</Text>
-      <Txt muted>{p.description||'No description'}</Txt>
-      <Row>{(p.tags||[]).map(tag=><Text key={tag} style={{color:c.text,fontSize:13,borderWidth:1,borderColor:'#fafafa55',backgroundColor:'#fafafa22',borderRadius:999,paddingHorizontal:12,paddingVertical:4}}>{tag}</Text>)}</Row>
-      <Txt faint>Team ID: {p.project_id}</Txt>
+      <Text style={{color:c.text,fontSize:40,fontWeight:'600',letterSpacing:-1}}>{p.name}</Text>
+      <Text style={{color:c.muted,fontSize:16}}>{p.description||'No description'}</Text>
+      <Row style={{marginTop:8}}>{(p.tags||[]).map(tag=><Text key={tag} style={{color:c.text,fontSize:13,backgroundColor:'#2a2a2a',borderRadius:999,paddingHorizontal:14,paddingVertical:6}}>{tag}</Text>)}</Row>
+      <Text style={{color:c.faint,fontSize:13,marginTop:4}}>Team ID: {p.project_id}</Text>
       <StatusDot status={p.status}/>
     </View>
-    <View style={{flexDirection:'row',flexWrap:'wrap',gap:12}}>
-      <Card style={{flexGrow:1,flexBasis:260}}>
-        <H>{p.name} integrants</H>
-        <View style={styles.divider}/>
-        {(p.integrants||[]).map(member=><View key={member.id} style={{gap:2,paddingVertical:6}}>
-          <Text style={styles.text}>{member.username||member.email}</Text>
-          <Txt muted>{member.email}</Txt>
-          <Txt faint>{member.type||'Member'}</Txt>
+    <View style={{flexDirection:'row',flexWrap:'wrap',gap:16}}>
+      <View style={{flexGrow:1,flexBasis:280,minHeight:280,borderWidth:1,borderColor:c.line,backgroundColor:c.surface,borderRadius:10,padding:18,gap:8}}>
+        <Text style={{color:c.text,fontSize:18,fontWeight:'500'}}>{p.name} integrants</Text>
+        <View style={{height:1,backgroundColor:c.line,marginVertical:6}}/>
+        {(p.integrants||[]).map(member=><View key={member.id} style={{flexDirection:'row',alignItems:'center',gap:12,paddingVertical:8}}>
+          <View style={{width:32,height:32,borderRadius:16,borderWidth:1,borderColor:c.line,alignItems:'center',justifyContent:'center'}}>
+            <Text style={{color:c.text,fontSize:12}}>{(member.username||member.email||'?').slice(0,1).toUpperCase()}</Text>
+          </View>
+          <View style={{flex:1}}>
+            <Text style={{color:c.text,fontSize:15,fontWeight:'500'}}>{member.username||member.email}</Text>
+            <Text style={{color:c.muted,fontSize:13}}>{member.email}</Text>
+          </View>
+          <Text style={{color:c.text,fontSize:12,fontWeight:'600',letterSpacing:1.4}}>{(member.type||'Member').toUpperCase()}</Text>
         </View>)}
-        <Button label="Manage integrants" onPress={()=>onView('integrants')}/>
-      </Card>
-      <Card style={{flexGrow:1,flexBasis:260}}>
-        <H>{p.name} issues</H>
-        <View style={styles.divider}/>
+      </View>
+      <View style={{flexGrow:1,flexBasis:280,minHeight:280,borderWidth:1,borderColor:c.line,backgroundColor:c.surface,borderRadius:10,padding:18,gap:8}}>
+        <Text style={{color:c.text,fontSize:18,fontWeight:'500'}}>{p.name} issues</Text>
+        <View style={{height:1,backgroundColor:c.line,marginVertical:6}}/>
         {(p.tickets||[]).length?(p.tickets||[]).slice(0,8).map((ticket,index)=><Pressable key={index} onPress={()=>onView('tickets')} style={{paddingVertical:8}}><Text style={styles.text}>{ticket.title}</Text></Pressable>)
-          :<Empty title="No issues found" label="Create an issue for your teammates." action={<Button label="Open issue tracking" onPress={()=>onView('tickets')}/>}/>}
-      </Card>
+          :<Pressable onPress={()=>onView('tickets')} style={{flex:1,alignItems:'center',justifyContent:'center',gap:8,paddingVertical:36}}>
+            <View style={{width:42,height:42,borderRadius:21,borderWidth:2,borderColor:c.faint,alignItems:'center',justifyContent:'center'}}><View style={{width:6,height:6,borderRadius:3,backgroundColor:c.faint}}/></View>
+            <Text style={{color:c.muted,fontSize:22,fontWeight:'500'}}>No issues found!</Text>
+            <Text style={{color:c.faint,fontSize:14}}>Try creating a new one…</Text>
+          </Pressable>}
+      </View>
     </View>
   </ScrollView>;
 }
@@ -100,10 +108,23 @@ function Tickets({api,project:p,account,reload}:Props){
     </Row>
   </ScrollView>;
 
-  return <ScrollView contentContainerStyle={{padding:20,gap:14,paddingBottom:40}}>
-    <Row><Text style={[styles.title,{flex:1}]}>{p.name} Tickets</Text><Button primary label="Create new" onPress={()=>{setCreating(true);setTitle('');setMessage('');setOpen(null);}}/></Row>
+  return <ScrollView contentContainerStyle={{paddingHorizontal:28,paddingVertical:20,gap:18,paddingBottom:40}}>
+    <Row><Text style={{color:c.text,fontSize:28,fontWeight:'500',flex:1}}>{p.name} Tickets</Text><Button primary label="Create new +" onPress={()=>{setCreating(true);setTitle('');setMessage('');setOpen(null);}}/></Row>
     <Notice error={action.error}/>
-    {!(p.tickets||[]).length&&<Empty title="Track the project issues" label="Start tracking project issues by creating a new issue for your teammates." action={<Button primary label="Create issue" onPress={()=>setCreating(true)}/>}/>}
+    {!(p.tickets||[]).length&&<View style={{alignItems:'center',gap:14,paddingVertical:12}}>
+      <View style={{width:'100%',maxWidth:420,opacity:0.9,gap:8}}>
+        <View style={{borderWidth:1,borderColor:c.line,backgroundColor:c.surface,borderRadius:10,padding:14,gap:6}}>
+          <View style={{flexDirection:'row',justifyContent:'space-between'}}><Text style={{color:c.text,fontWeight:'600'}}>Login redirect loops on Safari</Text><Text style={{color:c.faint,fontSize:11}}>EXAMPLE</Text></View>
+          <Text style={{color:c.muted,fontSize:13}}>Assigned to Alex</Text>
+          <Text style={{color:c.muted,fontSize:13}}>By Sam</Text>
+          <Text style={{color:c.faint,fontSize:13}}>Message:</Text>
+          <Text style={{color:c.muted,fontSize:13}}>After signing in, Safari keeps bouncing between /auth and /dashboard.</Text>
+          <Text style={{color:c.danger,fontSize:12}}>● Importance: high</Text>
+        </View>
+      </View>
+      <Text style={{color:c.text,fontSize:24,fontWeight:'600',textAlign:'center'}}>Track the project issues</Text>
+      <Text style={{color:c.muted,fontSize:14,textAlign:'center',maxWidth:520}}>Start tracking project issues using Issue tracker provided by Ravexzero creating a new issue and setting it for your teammates</Text>
+    </View>}
     <View style={{flexDirection:'row',flexWrap:'wrap',gap:12}}>
       {(p.tickets||[]).map((ticket,index)=><Pressable key={index} accessibilityRole="button" accessibilityLabel={ticket.title} onPress={()=>{setOpen(index);setTitle(ticket.title);setMessage(ticket.message);setTo(ticket.to);setImportance(ticket.importance);}} style={{flexGrow:1,flexBasis:240,borderWidth:1,borderColor:c.line,backgroundColor:c.surface,borderRadius:12,padding:14,gap:8}}>
         <Text style={{color:c.text,fontWeight:'600'}}>{ticket.title}</Text>
@@ -279,24 +300,26 @@ function Github({api,project:p,account,reload}:Props){
   };
   useEffect(()=>{void action.run(load);},[path]);
 
-  return <ScrollView contentContainerStyle={{padding:20,gap:14,maxWidth:720,width:'100%',alignSelf:'center'}} keyboardShouldPersistTaps="handled">
-    <Text style={styles.title}>GitHub repository</Text>
+  return <ScrollView contentContainerStyle={{paddingHorizontal:28,paddingVertical:24,gap:14,maxWidth:760,width:'100%'}} keyboardShouldPersistTaps="handled">
+    <Text style={{color:c.text,fontSize:24,fontWeight:'600'}}>GitHub repository</Text>
     <Txt muted>{mode==='mock'?'No GitHub token is configured, so this project uses the local issue mock.':'Issues are loaded from GitHub with the configured token.'}</Txt>
-    <Card>
-      <Field label="Owner" value={owner} onChangeText={setOwner} autoCapitalize="none" placeholder="ravexzero"/>
-      <Field label="Repository" value={repo} onChangeText={setRepo} autoCapitalize="none" placeholder="demo"/>
-      <Button primary busy={action.busy} label={connected?'Update repository':'Connect repository'} onPress={()=>void action.run(async()=>{
-        if(!owner.trim()||!repo.trim()) throw new Error('Enter the repository owner and name.');
-        const response=await api.request<{issues?:GithubIssue[];mode?:'live'|'mock'}>(path,'PUT',{owner:owner.trim(),repo:repo.trim()});
-        setConnected(true); if(response.mode) setMode(response.mode); setIssues(response.issues||[]); setStatus('Repository connected.'); await reload();
-      })}/>
-    </Card>
+    <View style={{borderWidth:1,borderColor:c.line,backgroundColor:c.surface,borderRadius:10,padding:16,gap:12}}>
+      <View style={{flexDirection:'row',flexWrap:'wrap',gap:12,alignItems:'flex-end'}}>
+        <View style={{flexGrow:1,flexBasis:180}}><Field label="Owner" value={owner} onChangeText={setOwner} autoCapitalize="none" placeholder="ravexzero"/></View>
+        <View style={{flexGrow:1,flexBasis:180}}><Field label="Repository" value={repo} onChangeText={setRepo} autoCapitalize="none" placeholder="demo"/></View>
+        <Button primary busy={action.busy} label={connected?'Update repository':'Connect repository'} onPress={()=>void action.run(async()=>{
+          if(!owner.trim()||!repo.trim()) throw new Error('Enter the repository owner and name.');
+          const response=await api.request<{issues?:GithubIssue[];mode?:'live'|'mock'}>(path,'PUT',{owner:owner.trim(),repo:repo.trim()});
+          setConnected(true); if(response.mode) setMode(response.mode); setIssues(response.issues||[]); setStatus('Repository connected.'); await reload();
+        })}/>
+      </View>
+    </View>
     {connected&&(confirm
       ?<Row><Button danger busy={action.busy} label="Disconnect repository" onPress={()=>void action.run(async()=>{await api.request(path,'DELETE');setConnected(false);setIssues([]);setConfirm(false);setStatus('Repository disconnected.');await reload();})}/><Button label="Cancel" onPress={()=>setConfirm(false)}/></Row>
-      :<Button label="Disconnect…" onPress={()=>setConfirm(true)}/>)}
+      :<Button label="Disconnect" onPress={()=>setConfirm(true)}/>)}
     <Notice error={action.error}/>
     <Status text={status}/>
-    {issues.map(issue=><Pressable key={issue.number} accessibilityRole="link" accessibilityLabel={`Issue ${issue.number} ${issue.title}`} onPress={()=>void openExternal(issue.url)} style={{borderWidth:1,borderColor:c.line,backgroundColor:c.surface,borderRadius:12,padding:12,gap:4}}>
+    {issues.map(issue=><Pressable key={issue.number} accessibilityRole="link" accessibilityLabel={`Issue ${issue.number} ${issue.title}`} onPress={()=>void openExternal(issue.url)} style={{borderWidth:1,borderColor:c.line,backgroundColor:c.surface,borderRadius:10,padding:14,gap:4}}>
       <Text style={{color:c.text,fontWeight:'500'}}>#{issue.number} {issue.title}</Text>
       <Txt muted>{issue.state}</Txt>
     </Pressable>)}

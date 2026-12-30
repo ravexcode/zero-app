@@ -5,7 +5,7 @@ import {c} from './ui';
 export type IconName =
   | 'dashboard' | 'projects' | 'todo' | 'ai' | 'overview' | 'members' | 'tickets'
   | 'erd' | 'kanban' | 'calendar' | 'flowchart' | 'github' | 'settings' | 'plus'
-  | 'panel' | 'user' | 'logout' | 'billing';
+  | 'panel' | 'user' | 'logout' | 'billing' | 'eye' | 'eye-off' | 'issues';
 
 const map: Record<IconName, React.ComponentProps<typeof Feather>['name']> = {
   dashboard:'layout',
@@ -26,6 +26,9 @@ const map: Record<IconName, React.ComponentProps<typeof Feather>['name']> = {
   user:'user',
   logout:'log-out',
   billing:'credit-card',
+  eye:'eye',
+  'eye-off':'eye-off',
+  issues:'disc',
 };
 
 export function Icon({name,color=c.faint,size=16}:{name:IconName;color?:string;size?:number}){

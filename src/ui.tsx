@@ -47,10 +47,10 @@ export const H=({children}:React.PropsWithChildren)=><Text accessibilityRole="he
 export const Card=({children,style,...props}:ViewProps)=><View {...props} style={[styles.card,style]}>{children}</View>;
 export const Row=({children,style,...props}:ViewProps)=><View {...props} style={[styles.row,style]}>{children}</View>;
 
-export function Button({label,onPress,primary=false,disabled=false,danger=false,busy=false}:{label:string;onPress:()=>void;primary?:boolean;disabled?:boolean;danger?:boolean;busy?:boolean}){
+export function Button({label,onPress,primary=false,disabled=false,danger=false,busy=false,block=false}:{label:string;onPress:()=>void;primary?:boolean;disabled?:boolean;danger?:boolean;busy?:boolean;block?:boolean}){
   const {width}=useWindowDimensions();
   const compact=width>=768;
-  return <Pressable accessibilityRole="button" accessibilityLabel={label} accessibilityState={{disabled:disabled||busy,busy}} disabled={disabled||busy} onPress={onPress} style={({pressed})=>[styles.button,{minHeight:compact?36:44,backgroundColor:primary?c.text:pressed?c.active:c.surface,borderColor:primary?c.text:c.line,opacity:disabled?.4:1}]}>
+  return <Pressable accessibilityRole="button" accessibilityLabel={label} accessibilityState={{disabled:disabled||busy,busy}} disabled={disabled||busy} onPress={onPress} style={({pressed})=>[styles.button,{minHeight:compact?36:44,alignSelf:block?'stretch':'flex-start',backgroundColor:primary?c.text:pressed?c.active:c.surface,borderColor:primary?c.text:c.line,opacity:disabled?.4:1}]}>
     {busy?<ActivityIndicator color={primary?c.bg:c.text} size="small"/>:null}
     <Text style={{color:primary?c.onMain:danger?c.danger:c.text,fontSize:13,fontWeight:'600'}}>{label}</Text>
   </Pressable>;
