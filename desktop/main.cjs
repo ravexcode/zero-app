@@ -34,8 +34,16 @@ app.whenReady().then(async()=>{
  });
  ipcMain.handle('zero:load',async(event)=>{trusted(event);if(!secure())return null;try{return safeStorage.decryptString(await fs.readFile(sessionPath()));}catch{return null;}});
  ipcMain.handle('zero:save',async(event,data)=>{trusted(event);if(data===null){await fs.rm(sessionPath(),{force:true});return;}if(typeof data!=='string'||data.length>100000)throw Error('Invalid session');if(!secure())return;await fs.writeFile(sessionPath(),safeStorage.encryptString(data),{mode:0o600});});
+ ipcMain.handle('zero:open',async(event,url)=>{
+  trusted(event);
+  const target=new URL(String(url));
+  const host=target.hostname.toLowerCase();
+  const allowed=target.protocol==='https:'&&(host==='github.com'||host.endsWith('.github.com')||host==='zero.ravexcode.com'||host==='slack.com'||host.endsWith('.slack.com'));
+  if(!allowed)throw Error('Blocked external URL');
+  await shell.openExternal(target.href);
+ });
  main=new BrowserWindow({width:1280,height:850,minWidth:390,minHeight:580,backgroundColor:'#000000',title:'Zero',autoHideMenuBar:true,webPreferences:{preload:path.join(__dirname,'preload.cjs'),contextIsolation:true,nodeIntegration:false,sandbox:true,webSecurity:true}});
- main.webContents.setWindowOpenHandler(({url})=>{if(url.startsWith('https://zero.ravexcode.com/'))void shell.openExternal(url);return {action:'deny'};});
+ main.webContents.setWindowOpenHandler(({url})=>{try{const target=new URL(url);const host=target.hostname.toLowerCase();if(target.protocol==='https:'&&(host==='github.com'||host.endsWith('.github.com')||host==='zero.ravexcode.com'||host==='slack.com'||host.endsWith('.slack.com')))void shell.openExternal(target.href);}catch{}return {action:'deny'};});
  main.webContents.on('will-navigate',(event,url)=>{if(!url.startsWith('zero://app/'))event.preventDefault();});
  main.webContents.session.setPermissionRequestHandler((_wc,_permission,callback)=>callback(false));
  await main.loadURL('zero://app/');

@@ -1,11 +1,11 @@
 import { Platform } from 'react-native';
-import {apiUrl} from './domain';
+import {apiUrl,sessionRejected} from './domain';
 import * as SecureStore from 'expo-secure-store';
 export const ORIGIN = 'https://zero.ravexcode.com';
 export type Tokens = {token:string;refresh_token?:string};
 type Request = {path:string;method:string;token?:string;body?:unknown};
 type Result = {status:number;data:unknown};
-type Desktop = {request:(req:Request)=>Promise<Result>;load:()=>Promise<string|null>;save:(data:string|null)=>Promise<void>};
+type Desktop = {request:(req:Request)=>Promise<Result>;load:()=>Promise<string|null>;save:(data:string|null)=>Promise<void>;open?:(url:string)=>Promise<void>};
 declare global { interface Window { zeroDesktop?: Desktop } }
 const bridge = () => typeof window !== 'undefined' ? window.zeroDesktop : undefined;
 const STORE = 'zero.session.v1';
@@ -70,7 +70,7 @@ export class Api {
     if(result.status===401 && old && this.tokens) {
       const next=this.tokens!==old?this.tokens:await this.refresh(old);
       if(next) result=await transport({path,method,body,token:next.token});
-      else { await this.setSession(null); throw new ApiError(401,'Your session expired. Sign in again.'); }
+      else if(sessionRejected(message(result.data))) { await this.setSession(null); throw new ApiError(401,'Your session expired. Sign in again.'); }
     }
     if(result.status<200 || result.status>=300) throw new ApiError(result.status,message(result.data));
     return result.data as T;

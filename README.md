@@ -8,11 +8,13 @@ React Native client for [Ravexzero](https://zero.ravexcode.com), based on [ravex
 - **Linux:** React Native Web inside Electron (AppImage and Debian package, x64). Linux is not an official native React Native target.
 - Shared TypeScript UI and API client. No separate backend or direct Supabase credentials. Requests use the existing Zero API at `https://zero.ravexcode.com`.
 
-## Features in this initial port
+## Features
 
-Email sign in/register, persisted session and refresh, project dashboard, project management (create and edit, AI-generated project plans), tickets, Kanban (move cards), calendar agenda, ERD/flowchart visual editors, team member invitations, GitHub/Slack integration, personal to-do lists, AI chat sessions, profiles, AI provider settings, team management, support forms and MCP token generation. The server remains authoritative for permissions and plans.
+The client follows the signed-in Ravexzero website: collapsible sidebar, dashboard, projects, to-do lists, AI chat, and a project workspace with integrants, issues, Kanban, calendar, diagrams, flowchart, GitHub repository issues, and project settings. Slack lives in project settings, as on the website. GitHub and the other paid tools follow the same plan gates as the website. The first launch shows a short “Welcome to RavexZero” animation.
 
-The web application's landing pages, documentation, insiders, pricing and legal pages are intentionally not ported. Billing and OAuth browser callback flows are not yet implemented in the native client. Diagram editing uses a structured visual canvas with position controls rather than drag-and-drop; calendar is agenda-based. Existing project and chat records are accessed through the API; no offline database or sample production data is used.
+Email sign in/register, persisted session and refresh, AI-generated project plans, profiles, AI provider settings, team management, support forms and MCP token generation stay on the existing Zero API. The server remains authoritative for permissions and plans.
+
+The web application's landing pages, documentation, insiders, pricing and legal pages are intentionally not ported. Billing and GitHub OAuth sign-in are not implemented in the native client, because the website callback finishes on zero.ravexcode.com. Diagram editing uses a structured visual canvas with position controls rather than drag-and-drop. Existing project and chat records are accessed through the API; no offline database or sample production data is used.
 
 ## Development
 
