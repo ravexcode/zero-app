@@ -59,5 +59,10 @@
     },
     "artifactName": "zero-${version}-${arch}.${ext}",
     "npmRebuild": false
+  },
+  "homepage": "https://zero.ravexcode.com",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/ravexcode/zero-app.git"
   }
 }
