@@ -7,6 +7,7 @@ import {Button,Card,Choices,Empty,Field,H,Loading,Notice,Row,Txt,c,styles,useAct
 import {type Account,type Project,type Status,statuses} from './types';
 import {ProjectScreen} from './ProjectScreen';
 import {Todos,AI,Settings} from './WorkspaceScreens';
+import {ProjectBuilder} from './Extras';
 type Page='Dashboard'|'Projects'|'To-do'|'AI chat'|'Settings';
 const nav:Page[]=['Dashboard','Projects','To-do','AI chat','Settings'];
 const logo=require('../assets/mark.png');
@@ -35,7 +36,7 @@ function Dashboard({account,go,open}:{account:Account;go:(p:Page)=>void;open:(id
 }
 function Workspace({api,session,onLogout}:{api:Api;session:Tokens;onLogout:()=>void}){
  const {width}=useWindowDimensions(),desktop=width>=850;
- const [page,setPage]=useState<Page>('Dashboard'),[projectId,setProjectId]=useState<number|null>(null),[account,setAccount]=useState<Account|null>(null),[create,setCreate]=useState(false),[filter,setFilter]=useState('');
+ const [page,setPage]=useState<Page>('Dashboard'),[projectId,setProjectId]=useState<number|null>(null),[account,setAccount]=useState<Account|null>(null),[create,setCreate]=useState(false),[builder,setBuilder]=useState(false),[filter,setFilter]=useState('');
  const action=useAction();
  const refresh=async()=>{const next=await api.request<Account>('/api/users/me');setAccount(next);};
  useEffect(()=>{void action.run(refresh);},[session.token]);
@@ -51,7 +52,7 @@ function Workspace({api,session,onLogout}:{api:Api;session:Tokens;onLogout:()=>v
  {!desktop&&<ScrollView horizontal showsHorizontalScrollIndicator={false} style={{flexGrow:0,borderBottomWidth:1,borderColor:c.line}} contentContainerStyle={{padding:6,gap:5}}>{nav.map(n=><Button key={n} label={n} primary={page===n} onPress={()=>go(n)}/>)}</ScrollView>}
  <ScrollView keyboardShouldPersistTaps="handled" style={{flex:1}} contentContainerStyle={{padding:desktop?26:15,gap:18,paddingBottom:36}}><Notice error={action.error}/>
  {page==='Dashboard'&&<Dashboard account={account} go={go} open={open}/>}
- {page==='Projects'&&(projectId!==null?<ProjectScreen key={projectId} id={projectId} api={api} account={account} onBack={()=>setProjectId(null)} onChanged={refresh}/>:<><Row><Text style={styles.title}>Projects</Text><View style={{flex:1}}/><Button primary label={create?'Cancel':'+ New project'} onPress={()=>setCreate(!create)}/></Row>{create&&<ProjectForm api={api} onSaved={async()=>{await refresh();setCreate(false);}}/>}<Field label="Search projects" placeholder="Search by name or tag" value={filter} onChangeText={setFilter}/><ProjectList projects={(account.teams||[]).filter(p=>(p.name+' '+(p.tags||[]).join(' ')).toLowerCase().includes(filter.toLowerCase()))} onOpen={open}/></>)}
+ {page==='Projects'&&(projectId!==null?<ProjectScreen key={projectId} id={projectId} api={api} account={account} onBack={()=>setProjectId(null)} onChanged={refresh}/>:<><Row><Text style={styles.title}>Projects</Text><View style={{flex:1}}/><Button label={builder?'Close AI builder':'Build with AI'} onPress={()=>{setBuilder(!builder);setCreate(false);}}/><Button primary label={create?'Cancel':'+ New project'} onPress={()=>{setCreate(!create);setBuilder(false);}}/></Row>{builder&&<ProjectBuilder api={api} account={account} refresh={refresh} onOpen={open}/>} {create&&<ProjectForm api={api} onSaved={async()=>{await refresh();setCreate(false);}}/>}<Field label="Search projects" placeholder="Search by name or tag" value={filter} onChangeText={setFilter}/><ProjectList projects={(account.teams||[]).filter(p=>(p.name+' '+(p.tags||[]).join(' ')).toLowerCase().includes(filter.toLowerCase()))} onOpen={open}/></>)}
  {page==='To-do'&&<Todos api={api} account={account} refresh={refresh}/>}
  {page==='AI chat'&&<AI api={api} account={account}/>}
  {page==='Settings'&&<Settings api={api} account={account} refresh={refresh}/>}

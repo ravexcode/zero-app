@@ -10,9 +10,9 @@ React Native client for [Ravexzero](https://zero.ravexcode.com), based on [ravex
 
 ## Features in this initial port
 
-Email sign in/register, persisted session and refresh, project dashboard, project management (create and edit), tickets, Kanban (move cards), calendar agenda, ERD/flowchart structured editors, team member invitations, GitHub/Slack integration, personal to-do lists, AI chat sessions, profiles, AI provider settings and MCP token generation. The server remains authoritative for permissions and plans.
+Email sign in/register, persisted session and refresh, project dashboard, project management (create and edit, AI-generated project plans), tickets, Kanban (move cards), calendar agenda, ERD/flowchart visual editors, team member invitations, GitHub/Slack integration, personal to-do lists, AI chat sessions, profiles, AI provider settings, team management, support forms and MCP token generation. The server remains authoritative for permissions and plans.
 
-The web application's landing pages, documentation, insiders, pricing and legal pages are intentionally not ported. Billing and OAuth browser callback flows are not yet implemented in the native client. Diagram editing is structured rather than drag-and-drop; calendar is agenda-based. Existing project and chat records are accessed through the API; no offline database or sample production data is used.
+The web application's landing pages, documentation, insiders, pricing and legal pages are intentionally not ported. Billing and OAuth browser callback flows are not yet implemented in the native client. Diagram editing uses a structured visual canvas with position controls rather than drag-and-drop; calendar is agenda-based. Existing project and chat records are accessed through the API; no offline database or sample production data is used.
 
 ## Development
 
