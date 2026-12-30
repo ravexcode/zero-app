@@ -1,0 +1,63 @@
+{
+  "name": "zero-app",
+  "version": "0.1.0",
+  "private": true,
+  "main": "index.js",
+  "description": "Ravexzero workspace for Android and Linux",
+  "author": "Ravexcode <contact@ravexcode.com>",
+  "scripts": {
+    "start": "expo start",
+    "android": "expo run:android",
+    "web": "expo start --web",
+    "typecheck": "tsc --noEmit",
+    "test": "node --experimental-strip-types --test tests/*.test.ts",
+    "export:web": "expo export --platform web",
+    "linux": "npm run export:web && electron desktop/main.cjs",
+    "build:linux": "npm run export:web && electron-builder --linux AppImage deb --x64 --publish never",
+    "prebuild:android": "expo prebuild --platform android --clean --no-install"
+  },
+  "dependencies": {
+    "expo": "~54.0.38",
+    "expo-secure-store": "~15.0.8",
+    "expo-crypto": "~15.0.8",
+    "expo-status-bar": "~3.0.9",
+    "react": "19.1.0",
+    "react-dom": "19.1.0",
+    "react-native": "0.81.5",
+    "react-native-safe-area-context": "~5.6.0",
+    "react-native-web": "^0.21.0",
+    "@expo/metro-runtime": "~6.1.2"
+  },
+  "devDependencies": {
+    "@types/react": "~19.1.0",
+    "typescript": "~5.9.2",
+    "electron": "39.8.5",
+    "electron-builder": "26.0.12"
+  },
+  "build": {
+    "appId": "com.ravexcode.zero",
+    "productName": "Zero",
+    "extraMetadata": {
+      "main": "desktop/main.cjs"
+    },
+    "directories": {
+      "output": "release"
+    },
+    "files": [
+      "desktop/**/*",
+      "dist/**/*",
+      "package.json",
+      "!node_modules/**/*"
+    ],
+    "linux": {
+      "target": [
+        "AppImage",
+        "deb"
+      ],
+      "category": "Development",
+      "icon": "assets/icon.png"
+    },
+    "artifactName": "zero-${version}-${arch}.${ext}",
+    "npmRebuild": false
+  }
+}
